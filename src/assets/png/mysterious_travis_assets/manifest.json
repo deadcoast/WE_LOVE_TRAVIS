@@ -1,0 +1,32 @@
+{
+  "palette_hex": {
+    "night": "#142022",
+    "deepTeal": "#0A2A2F",
+    "rust": "#B2563F",
+    "willowLime": "#9BCB70",
+    "offWhite": "#E6F1EE"
+  },
+  "files": [
+    "badge_menace_denied.png",
+    "badge_night_vendor.png",
+    "badge_streetlight.png",
+    "badge_string_theory.png",
+    "badge_tied_ends.png",
+    "badge_willow_watcher.png",
+    "cursor_default.png",
+    "cursor_forbidden.png",
+    "cursor_hover.png",
+    "hero_1080.png",
+    "hero_4k.png",
+    "icon_audio.png",
+    "icon_back.png",
+    "icon_display.png",
+    "icon_keybind.png",
+    "icon_news.png",
+    "icon_patch.png",
+    "icon_play.png",
+    "icon_settings.png",
+    "tile_noise_64.png",
+    "tile_scanline_64.png"
+  ]
+}

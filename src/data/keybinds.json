@@ -1,0 +1,30 @@
+{
+  "movement": {
+    "forward": "W",
+    "backward": "S",
+    "left": "A",
+    "right": "D",
+    "jump": "Space",
+    "crouch": "Left Ctrl"
+  },
+  "combat": {
+    "primary_fire": "Mouse 1",
+    "secondary_fire": "Mouse 2",
+    "reload": "R",
+    "melee": "V",
+    "grenade": "G"
+  },
+  "interface": {
+    "inventory": "Tab",
+    "map": "M",
+    "chat": "Enter",
+    "scoreboard": "Tab",
+    "pause": "Escape"
+  },
+  "special": {
+    "ability_1": "Q",
+    "ability_2": "E",
+    "ultimate": "F",
+    "interact": "F"
+  }
+}

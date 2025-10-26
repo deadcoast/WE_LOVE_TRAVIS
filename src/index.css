@@ -1,0 +1,152 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --scanline-opacity: 0.12;
+  --glitch-intensity: 0.02;
+}
+
+/* Subtle CRT scanline effect */
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255,255,255,var(--scanline-opacity)) 0px,
+    rgba(255,255,255,var(--scanline-opacity)) 1px,
+    transparent 2px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+}
+
+.pixelate {
+  image-rendering: pixelated;
+}
+
+/* High contrast mode */
+.high-contrast {
+  --scanline-opacity: 0.20;
+}
+
+.high-contrast .text-tickleMePink {
+  color: #FF8DBD !important; /* Bright pink for high contrast */
+}
+
+.high-contrast .text-fairyTale {
+  color: #FFFFFF !important;
+}
+
+.high-contrast .bg-tickleMePink {
+  background-color: #FF8DBD !important;
+}
+
+.high-contrast .border-tickleMePink {
+  border-color: #FF8DBD !important;
+}
+
+/* Screenshot mode */
+.screenshot-mode {
+  position: relative;
+}
+
+.screenshot-mode::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.8) 0%,
+    rgba(0,0,0,0.8) 20%,
+    transparent 20%,
+    transparent 80%,
+    rgba(0,0,0,0.8) 80%,
+    rgba(0,0,0,0.8) 100%
+  );
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* UI Button Card Carousel Template Styles */
+.gallery {
+  position: absolute;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.cards {
+  position: absolute;
+  width: 14rem;
+  height: 18rem;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.cards li {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 14rem;
+  aspect-ratio: 9/16;
+  text-align: center;
+  line-height: 18rem;
+  font-size: 2rem;
+  position: absolute;
+  background-size: contain;
+  background-repeat: no-repeat;
+  top: 0;
+  left: 0;
+  border-radius: 0.8rem;
+  cursor: pointer;
+}
+
+.actions {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.actions button {
+  background: #333;
+  color: #fff;
+  border: 1px solid #555;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.actions button:hover {
+  background: #555;
+  border-color: #777;
+}
+
+.drag-proxy {
+  visibility: hidden;
+  position: absolute;
+}
+
+/* CSS Compatibility Fixes */
+html,
+:host {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.backdrop-blur {
+  -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+  backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+}

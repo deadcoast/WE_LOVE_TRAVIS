@@ -1,0 +1,61 @@
+
+/* SCSS HEX */
+$eerie-black: #18171bff; # background color
+$raisin-black: #1a181dff; # background accent
+$tickle-me-pink: #ff8dbdff; # primary text accent 
+$amaranth-pink: #dd8baeff; # secondary text accent
+$puce: #bb889fff; # errored / dead / unlinked / unactive accent
+$amaranth-pink-2: #dd9eb8ff; # Third accent
+$lavender-pink: #ffb3d1ff; # Fourth accent
+$fairy-tale: #e8c5d5ff; # Main text color
+
+/* CSS HEX */
+--eerie-black: #18171bff;
+--raisin-black: #1a181dff;
+--tickle-me-pink: #ff8dbdff;
+--amaranth-pink: #dd8baeff;
+--puce: #bb889fff;
+--amaranth-pink-2: #dd9eb8ff;
+--lavender-pink: #ffb3d1ff;
+--fairy-tale: #e8c5d5ff;
+
+/* CSS HSL */
+--eerie-black: hsla(255, 8%, 10%, 1);
+--raisin-black: hsla(264, 9%, 10%, 1);
+--tickle-me-pink: hsla(335, 100%, 78%, 1);
+--amaranth-pink: hsla(334, 55%, 71%, 1);
+--puce: hsla(333, 27%, 63%, 1);
+--amaranth-pink-2: hsla(335, 48%, 74%, 1);
+--lavender-pink: hsla(336, 100%, 85%, 1);
+--fairy-tale: hsla(333, 43%, 84%, 1);
+
+/* SCSS HSL */
+$eerie-black: hsla(255, 8%, 10%, 1);
+$raisin-black: hsla(264, 9%, 10%, 1);
+$tickle-me-pink: hsla(335, 100%, 78%, 1);
+$amaranth-pink: hsla(334, 55%, 71%, 1);
+$puce: hsla(333, 27%, 63%, 1);
+$amaranth-pink-2: hsla(335, 48%, 74%, 1);
+$lavender-pink: hsla(336, 100%, 85%, 1);
+$fairy-tale: hsla(333, 43%, 84%, 1);
+
+/* SCSS RGB */
+$eerie-black: rgba(24, 23, 27, 1);
+$raisin-black: rgba(26, 24, 29, 1);
+$tickle-me-pink: rgba(255, 141, 189, 1);
+$amaranth-pink: rgba(221, 139, 174, 1);
+$puce: rgba(187, 136, 159, 1);
+$amaranth-pink-2: rgba(221, 158, 184, 1);
+$lavender-pink: rgba(255, 179, 209, 1);
+$fairy-tale: rgba(232, 197, 213, 1);
+
+/* SCSS Gradient */
+$gradient-top: linear-gradient(0deg, #18171bff, #1a181dff, #ff8dbdff, #dd8baeff, #bb889fff, #dd9eb8ff, #ffb3d1ff, #e8c5d5ff);
+$gradient-right: linear-gradient(90deg, #18171bff, #1a181dff, #ff8dbdff, #dd8baeff, #bb889fff, #dd9eb8ff, #ffb3d1ff, #e8c5d5ff);
+$gradient-bottom: linear-gradient(180deg, #18171bff, #1a181dff, #ff8dbdff, #dd8baeff, #bb889fff, #dd9eb8ff, #ffb3d1ff, #e8c5d5ff);
+$gradient-left: linear-gradient(270deg, #18171bff, #1a181dff, #ff8dbdff, #dd8baeff, #bb889fff, #dd9eb8ff, #ffb3d1ff, #e8c5d5ff);
+$gradient-top-right: linear-gradient(45deg, #18171bff, #1a181dff, #ff8dbdff, #dd8baeff, #bb889fff, #dd9eb8ff, #ffb3d1ff, #e8c5d5ff);
+$gradient-bottom-right: linear-gradient(135deg, #18171bff, #1a181dff, #ff8dbdff, #dd8baeff, #bb889fff, #dd9eb8ff, #ffb3d1ff, #e8c5d5ff);
+$gradient-top-left: linear-gradient(225deg, #18171bff, #1a181dff, #ff8dbdff, #dd8baeff, #bb889fff, #dd9eb8ff, #ffb3d1ff, #e8c5d5ff);
+$gradient-bottom-left: linear-gradient(315deg, #18171bff, #1a181dff, #ff8dbdff, #dd8baeff, #bb889fff, #dd9eb8ff, #ffb3d1ff, #e8c5d5ff);
+$gradient-radial: radial-gradient(#18171bff, #1a181dff, #ff8dbdff, #dd8baeff, #bb889fff, #dd9eb8ff, #ffb3d1ff, #e8c5d5ff);

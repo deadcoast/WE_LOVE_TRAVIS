@@ -74,9 +74,7 @@ export function TitleScreen() {
       <div
         className="absolute inset-0 bg-center bg-cover opacity-20"
         style={{
-          backgroundImage: showAttractEvent
-            ? "url(/img/hero_1080.png)"
-            : "url(/img/hero_1080.png)",
+          backgroundImage: "url(/assets/icons/hero_4k.png)",
           imageRendering: "pixelated"
         }}
       />

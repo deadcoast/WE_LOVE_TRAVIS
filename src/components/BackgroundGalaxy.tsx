@@ -1,134 +1,150 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export const BackgroundGalaxy: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number>();
+  const [webglSupported, setWebglSupported] = useState(true);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const gl = canvas.getContext('webgl');
+    // Set canvas size immediately
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Try WebGL2 first, then WebGL1
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    
     if (!gl) {
-      console.error('WebGL not supported');
+      console.warn('WebGL not supported, using fallback background');
+      setWebglSupported(false);
       return;
     }
 
-    // WebGL shader program
+    const isWebGL2 = gl instanceof WebGL2RenderingContext;
+
+    // Simpler, more compatible shader that works on both WebGL1 and WebGL2
     const vertexShaderSource = `
-      attribute vec2 position;
+      ${isWebGL2 ? '#version 300 es' : ''}
+      ${isWebGL2 ? 'in' : 'attribute'} vec2 position;
       void main() {
         gl_Position = vec4(position, 0.0, 1.0);
       }
     `;
 
     const fragmentShaderSource = `
+      ${isWebGL2 ? '#version 300 es' : ''}
       precision highp float;
+      ${isWebGL2 ? 'out vec4 fragColor;' : ''}
       uniform float time;
       uniform vec2 resolution;
       uniform vec2 move;
       
-      #define FC gl_FragCoord.xy
-      #define R resolution
-      #define T time
-      #define N normalize
-      #define S smoothstep
-      #define MN min(R.x,R.y)
-      #define rot(a) mat2(cos((a)-vec4(0,11,33,0)))
-      #define csqr(a) vec2(a.x*a.x-a.y*a.y,2.*a.x*a.y)
-      
-      float rnd(vec3 p) {
-        p=fract(p*vec3(12.9898,78.233,156.34));
-        p+=dot(p,p+34.56);
-        return fract(p.x*p.y*p.z);
+      // Simplified random function
+      float random(vec2 st) {
+        return fract(sin(dot(st.xy, vec2(12.9898,78.233))) * 43758.5453123);
       }
       
-      float swirls(in vec3 p) {
-        float d=.0;
-        vec3 c=p;
-        for(int i=0; i<9; i++) {
-          p=.7*abs(p)/dot(p,p)-.7;
-          p.yz=csqr(p.yz);
-          p=p.zxy;
-          d+=exp(-19.*abs(dot(p,c)));
-        }
-        return d;
+      // Simplified noise function
+      float noise(vec2 st) {
+        vec2 i = floor(st);
+        vec2 f = fract(st);
+        float a = random(i);
+        float b = random(i + vec2(1.0, 0.0));
+        float c = random(i + vec2(0.0, 1.0));
+        float d = random(i + vec2(1.0, 1.0));
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(a, b, u.x) + (c - a)* u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
       }
       
-      vec3 march(in vec3 p, vec3 rd) {
-        float d=.2, t=.0, c=.0, k=mix(.9,1.,rnd(rd)),
-        maxd=length(p)-1.;
-        vec3 col=vec3(0);
-        for(int i=0; i<120; i++) {
-          t+=d*exp(-2.*c)*k;
-          c=swirls(p+rd*t);
-          if (t<5e-2 || t>maxd) break;
-          col+=vec3(c*c,c/1.05,c)*8e-3;
-        }
-        return col;
+      // Starfield
+      vec3 stars(vec2 uv) {
+        vec2 st = uv * 500.0;
+        st.x += time * 0.05;
+        float n = noise(st);
+        float stars = smoothstep(0.985, 1.0, n);
+        return vec3(stars);
       }
       
-      float rnd(vec2 p) {
-        p=fract(p*vec2(12.9898,78.233));
-        p+=dot(p,p+34.56);
-        return fract(p.x*p.y);
-      }
-      
-      vec3 sky(vec2 p, bool anim) {
-        p.x-=.17-(anim?2e-4*T:.0);
-        p*=500.;
-        vec2 id=floor(p), gv=fract(p)-.5;
-        float n=rnd(id), d=length(gv);
-        if (n<.975) return vec3(0);
-        return vec3(S(3e-2*n,1e-3*n,d*d));
-      }
-      
-      void cam(inout vec3 p) {
-        p.yz*=rot(move.y*6.3/MN-T*.05);
-        p.xz*=rot(-move.x*6.3/MN+T*.025);
+      // Nebula swirls
+      vec3 nebula(vec2 uv) {
+        vec2 p = uv * 3.0;
+        p.x += time * 0.05;
+        p.y += move.y * 0.3;
+        
+        float n1 = noise(p * 2.0 + time * 0.1);
+        float n2 = noise(p * 3.0 - time * 0.15);
+        float n3 = noise(p * 1.5 + time * 0.08);
+        
+        // Purple/pink nebula colors
+        vec3 color1 = vec3(0.4, 0.2, 0.6) * n1;
+        vec3 color2 = vec3(0.6, 0.3, 0.7) * n2;
+        vec3 color3 = vec3(0.3, 0.1, 0.5) * n3;
+        
+        return (color1 + color2 + color3) * 0.5;
       }
       
       void main() {
-        vec2 uv=(FC-.5*R)/MN;
-        vec3 col=vec3(0),
-        p=vec3(0,0,-16),
-        rd=N(vec3(uv,1)), rdd=rd;
-        cam(p); cam(rd);
-        col=march(p,rd);
-        col=S(-.2,.9,col);
-        vec2 sn=.5+vec2(atan(rdd.x,rdd.z),atan(length(rdd.xz),rdd.y))/6.28318;
-        col=max(col,vec3(sky(sn,true)+sky(2.+sn*2.,true)));
-        float t=min((time-.5)*.3,1.);
-        uv=FC/R*2.-1.;
-        uv*=.7;
-        float v=pow(dot(uv,uv),1.8);
-        col=mix(col,vec3(0),v);
-        col=mix(vec3(0),col,t);
-        col=max(col,.08);
-        gl_FragColor=vec4(col,1);
+        vec2 uv = gl_FragCoord.xy / resolution.xy;
+        uv = uv * 2.0 - 1.0;
+        uv.x *= resolution.x / resolution.y;
+        
+        // Combine effects
+        vec3 color = nebula(uv);
+        color += stars(uv);
+        
+        // Vignette
+        float vignette = 1.0 - length(uv) * 0.3;
+        color *= vignette;
+        
+        // Fade in
+        float fadeIn = min(time * 0.5, 1.0);
+        color *= fadeIn;
+        
+        // Ensure minimum brightness
+        color = max(color, vec3(0.05));
+        
+        ${isWebGL2 ? 'fragColor' : 'gl_FragColor'} = vec4(color, 1.0);
       }
     `;
 
-    // Create shader program
+    // Create shader helper
     const createShader = (type: number, source: string) => {
       const shader = gl.createShader(type);
-      if (!shader) return null;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        console.error('Shader compilation error:', gl.getShaderInfoLog(shader));
+      if (!shader) {
+        console.error('Failed to create shader');
         return null;
       }
+      
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.error('Shader compilation error:', gl.getShaderInfoLog(shader));
+        console.error('Shader source:', source);
+        gl.deleteShader(shader);
+        return null;
+      }
+      
       return shader;
     };
 
     const vertexShader = createShader(gl.VERTEX_SHADER, vertexShaderSource);
     const fragmentShader = createShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
     
-    if (!vertexShader || !fragmentShader) return;
+    if (!vertexShader || !fragmentShader) {
+      console.error('Failed to create shaders');
+      setWebglSupported(false);
+      return;
+    }
 
     const program = gl.createProgram();
-    if (!program) return;
+    if (!program) {
+      console.error('Failed to create program');
+      setWebglSupported(false);
+      return;
+    }
     
     gl.attachShader(program, vertexShader);
     gl.attachShader(program, fragmentShader);
@@ -136,12 +152,13 @@ export const BackgroundGalaxy: React.FC = () => {
 
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       console.error('Program linking error:', gl.getProgramInfoLog(program));
+      setWebglSupported(false);
       return;
     }
 
     gl.useProgram(program);
 
-    // Create quad vertices
+    // Create fullscreen quad
     const vertices = new Float32Array([
       -1, -1,
        1, -1,
@@ -162,59 +179,100 @@ export const BackgroundGalaxy: React.FC = () => {
     const resolutionLocation = gl.getUniformLocation(program, 'resolution');
     const moveLocation = gl.getUniformLocation(program, 'move');
 
-    let startTime = Date.now();
+    const startTime = Date.now();
     let mouseX = 0;
     let mouseY = 0;
 
     const handleMouseMove = (e: MouseEvent) => {
       mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+      mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
     };
 
     window.addEventListener('mousemove', handleMouseMove);
 
     const animate = () => {
+      if (!canvas) return;
+      
       const currentTime = Date.now();
       const time = (currentTime - startTime) / 1000;
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0.094, 0.09, 0.106, 1.0); // eerieBlack as fallback
+      gl.clear(gl.COLOR_BUFFER_BIT);
 
       gl.uniform1f(timeLocation, time);
       gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
       gl.uniform2f(moveLocation, mouseX, mouseY);
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      
       animationRef.current = requestAnimationFrame(animate);
     };
 
     const resize = () => {
+      if (!canvas) return;
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
-    resize();
     window.addEventListener('resize', resize);
+    
+    // Start animation
     animate();
 
+    // Cleanup
     return () => {
       if (animationRef.current) {
         cancelAnimationFrame(animationRef.current);
       }
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', resize);
+      
+      // Cleanup WebGL resources
+      if (program) {
+        gl.deleteProgram(program);
+      }
+      if (vertexShader) {
+        gl.deleteShader(vertexShader);
+      }
+      if (fragmentShader) {
+        gl.deleteShader(fragmentShader);
+      }
+      if (vertexBuffer) {
+        gl.deleteBuffer(vertexBuffer);
+      }
     };
   }, []);
+
+  // Fallback for browsers without WebGL
+  if (!webglSupported) {
+    return (
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          background: 'linear-gradient(180deg, #18171B 0%, #1A181D 50%, #18171B 100%)',
+          zIndex: -1,
+        }}
+      />
+    );
+  }
 
   return (
     <canvas
       ref={canvasRef}
-      style={{ 
+      style={{
         position: 'absolute',
         top: 0,
         left: 0,
         width: '100%',
         height: '100%',
-        background: '#18171B', // eerieBlack
-        zIndex: -1 
+        display: 'block',
+        zIndex: -1,
       }}
     />
   );

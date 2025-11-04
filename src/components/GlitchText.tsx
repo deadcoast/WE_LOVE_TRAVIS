@@ -16,16 +16,27 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
   const [glitchKey, setGlitchKey] = useState(0);
 
   useEffect(() => {
+    // Initial delay before first glitch
+    const initialTimeout = setTimeout(() => {
+      setIsGlitching(true);
+      setGlitchKey(1);
+      setTimeout(() => setIsGlitching(false), 300);
+    }, delay);
+
+    // Recurring glitch effect
     const interval = setInterval(() => {
       setIsGlitching(true);
       setGlitchKey(prev => prev + 1);
       
       setTimeout(() => {
         setIsGlitching(false);
-      }, 100);
+      }, 300);
     }, 3000 + delay);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(initialTimeout);
+      clearInterval(interval);
+    };
   }, [delay]);
 
   const glitchVariants = {
@@ -64,7 +75,7 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
         className="relative z-10"
         style={{
           color: '#FF8DBD', // tickleMePink
-          textShadow: 'none',
+          textShadow: '0 0 10px rgba(255, 141, 189, 0.5)',
         }}
       >
         {children}
@@ -105,9 +116,9 @@ export const GlitchText: React.FC<GlitchTextProps> = ({
         </>
       )}
 
-      {/* Fade in effect */}
+      {/* Fade in effect - only on first render */}
       <motion.div
-        className="absolute top-0 left-0 z-20"
+        className="absolute top-0 left-0 z-20 pointer-events-none"
         style={{
           color: '#18171B', // eerieBlack
           backgroundColor: '#18171B',

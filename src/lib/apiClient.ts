@@ -10,7 +10,7 @@ const fallbackData = {
       title: 'LOCAL MENACE REPORTED',
       ts: '2025-10-20T18:22:00Z',
       body_md: 'Authorities investigate a *weeping willow* made of... hotdogs.',
-      image: '/img/news/hotdog_willow_thumb.png'
+      image: '/assets/news/hotdog_willow_thumb.png'
     }
   ],
   '/patch-notes': {

@@ -196,16 +196,22 @@ export const MenuCarousel: React.FC<MenuCarouselProps> = ({ cards, className = '
               lineHeight: '18rem',
               fontSize: '2rem',
               position: 'absolute',
-              backgroundImage: card.iconPath ? `url(${card.iconPath})` : 'none',
-              backgroundSize: 'contain',
-              backgroundRepeat: 'no-repeat',
-              backgroundPosition: 'center',
               top: 0,
               left: 0,
               borderRadius: '0.8rem',
-              cursor: 'pointer',
-              backgroundColor: '#333',
-              border: '2px solid #555'
+              cursor: card.disabled ? 'not-allowed' : 'pointer',
+              background: card.disabled
+                ? 'linear-gradient(135deg, rgba(26, 24, 29, 0.9) 0%, rgba(24, 23, 27, 0.95) 100%)'
+                : `linear-gradient(135deg,
+                    rgba(255, 141, 189, 0.15) 0%,
+                    rgba(221, 139, 174, 0.12) 50%,
+                    rgba(24, 23, 27, 0.95) 100%)`,
+              border: card.disabled ? '2px solid #BB889F' : '2px solid #FF8DBD',
+              boxShadow: card.disabled ? 'none' : '0 8px 32px rgba(255, 141, 189, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
+              backdropFilter: 'blur(10px)',
+              imageRendering: 'pixelated',
+              transition: 'all 0.3s ease',
+              opacity: card.disabled ? 0.6 : 1,
             }}
             onClick={() => {
               if (!card.disabled) {
@@ -214,21 +220,79 @@ export const MenuCarousel: React.FC<MenuCarouselProps> = ({ cards, className = '
               }
             }}
           >
-            {/* Card Content Overlay */}
-            <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', padding: '1rem' }}>
-              <div style={{ marginBottom: '1rem' }}>
-                <img 
-                  src={card.iconPath || card.icon} 
+            {/* Scan line effect */}
+            <div style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, transparent 1px, transparent 2px, rgba(0,0,0,0.15) 3px)',
+              pointerEvents: 'none',
+              borderRadius: '0.8rem'
+            }} />
+
+            {/* Card Content */}
+            <div style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'center',
+              textAlign: 'center',
+              padding: '1.5rem',
+              background: 'radial-gradient(circle at center, transparent 0%, rgba(24, 23, 27, 0.4) 100%)'
+            }}>
+              <div style={{
+                marginBottom: '1.5rem',
+                padding: '1rem',
+                background: 'rgba(255, 141, 189, 0.1)',
+                borderRadius: '50%',
+                border: '2px solid rgba(255, 141, 189, 0.3)'
+              }}>
+                <img
+                  src={card.iconPath || card.icon}
                   alt={card.title}
-                  style={{ width: '3rem', height: '3rem', objectFit: 'contain' }}
+                  style={{
+                    width: '4rem',
+                    height: '4rem',
+                    objectFit: 'contain',
+                    imageRendering: 'pixelated',
+                    filter: card.disabled ? 'grayscale(1) opacity(0.5)' : 'drop-shadow(0 0 8px rgba(255, 141, 189, 0.6))'
+                  }}
                 />
               </div>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'white' }}>
+              <h3 style={{
+                fontSize: '1.25rem',
+                fontWeight: 'bold',
+                marginBottom: '0.75rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.15em',
+                color: card.disabled ? '#BB889F' : '#FF8DBD',
+                textShadow: card.disabled ? 'none' : '0 0 10px rgba(255, 141, 189, 0.5)',
+                fontFamily: 'monospace'
+              }}>
                 {card.title}
               </h3>
-              <p style={{ fontSize: '0.875rem', opacity: 0.8, color: 'white' }}>
+              <p style={{
+                fontSize: '0.75rem',
+                opacity: 0.9,
+                color: card.disabled ? '#BB889F' : '#FFB3D1',
+                fontFamily: 'monospace',
+                lineHeight: '1.4'
+              }}>
                 {card.subtitle}
               </p>
+              {card.disabled && (
+                <div style={{
+                  marginTop: '1rem',
+                  fontSize: '0.65rem',
+                  color: '#BB889F',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.1em',
+                  fontFamily: 'monospace'
+                }}>
+                  [LOCKED]
+                </div>
+              )}
             </div>
           </li>
         ))}
